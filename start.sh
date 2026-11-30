@@ -19,7 +19,6 @@ ENABLE_10EROS_V1="${ENABLE_10EROS_V1:-true}"            # 10Eros Max v1.0 (22.9 
 ENABLE_10EROS_V1_FULL="${ENABLE_10EROS_V1_FULL:-false}"  # 10Eros Max v1.0 unquantized (40.2 GB), for the RTX PRO 6000
 ENABLE_PRISM="${ENABLE_PRISM:-true}"                    # PRISM, Singularity v2 x 10Eros Max merge (20.3 GB)
 ENABLE_SWAP="${ENABLE_SWAP:-true}"                      # Swap and Motion: Alissonerdx's swap/motion/TARA LoRAs + DMD turbo + BiRefNet + SAM 3.1, and ComfyUI-BFSNodes (with ENABLE_MINIMAX_H3)
-REALISM_LORA="${REALISM_LORA:-true}"                    # MMH3-Realism-V2 LoRA from Civitai (71 MB)
 LIVE_PREVIEW="${LIVE_PREVIEW:-true}"                    # taeh3 moving live preview while a video renders (23 MB)
 # Image tab (MOSS-Image)
 ENABLE_MOSS_IMAGE="${ENABLE_MOSS_IMAGE:-true}"          # MOSS-Image SFT INT8 + its text encoder and VAE
@@ -36,7 +35,7 @@ ENABLE_PH3_UPSAMPLER="${ENABLE_PH3_UPSAMPLER:-true}"    # P-H3's BF16 prompt ups
 ENABLE_H3_IMAGE="${ENABLE_H3_IMAGE:-false}"             # MiniMax H3-Image INT8 + its VAE, in the Pruna tab (22 GB); needs ComfyUI 0.45+
 ENABLE_H3_IMAGE_W4A8="${ENABLE_H3_IMAGE_W4A8:-false}"   # the smaller W4A8 H3-Image + its VAE (14 GB)
 HF_TOKEN="${HF_TOKEN:-}"                                # Hugging Face token of an account that accepted the FLUX Non-Commercial License
-CIVITAI_TOKEN="${CIVITAI_TOKEN:-}"                      # only if Civitai asks for a login (Realism LoRA)
+CIVITAI_TOKEN="${CIVITAI_TOKEN:-}"                      # only if Civitai asks for a login (LoRAs from Civitai links)
 GDRIVE_FOLDER="${GDRIVE_FOLDER:-}"                      # a Google Drive folder's link: Vision saves and opens project .zips there
 GDRIVE_TOKEN="${GDRIVE_TOKEN:-}"                        # the sign-in rclone authorize "drive" prints (best as a RunPod secret)
 
@@ -176,7 +175,7 @@ H3_LORAS="$MODELS/loras/MiniMax H3"
 mkdir -p "$H3_LORAS" "$MODELS/loras/MOSS Image" "$MODELS/loras/Flux Klein" "$MODELS/loras/P-H3 Image"
 # Built-in H3 LoRAs downloaded by earlier versions of this template lie loose in loras: move them in.
 # (MiniMax H3 Vision finds a LoRA by its file name, so saved settings and old clips keep working.)
-for f in "$MODELS"/loras/minimax_h3_turbo_*.safetensors "$MODELS"/loras/MMH3-Realism*.safetensors; do
+for f in "$MODELS"/loras/minimax_h3_turbo_*.safetensors; do
   [[ -f "$f" ]] || continue
   if [[ -e "$H3_LORAS/$(basename "$f")" ]]; then
     echo "[start] $(basename "$f") is in loras/MiniMax H3 already; the loose copy stays where it is"
@@ -262,7 +261,6 @@ echo "[start] ${#FILES[@]} model file(s) on the list (from $(basename "$CATALOG"
 # Civitai downloads: "model-id|version regex|file regex|file exclude regex|save as|folder|already-there glob"
 # The file is saved under the name MiniMax H3 Vision's LoRA list shows.
 CIVITAI=()
-is_on "$REALISM_LORA" && CIVITAI+=("3041489|v2|realism.*\.safetensors$|hyperflow|MMH3-Realism-V2.safetensors|loras/MiniMax H3|MMH3-Realism*.safetensors")
 
 any_model=false
 for v in ENABLE_HYPERFLOW ENABLE_MINIMAX_H3 ENABLE_SINGULARITY ENABLE_10EROS ENABLE_10EROS_B5 ENABLE_10EROS_B5_FULL ENABLE_10EROS_V1 ENABLE_10EROS_V1_FULL ENABLE_PRISM; do

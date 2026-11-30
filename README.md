@@ -32,7 +32,7 @@ The image also has [LanPaint](https://github.com/scraed/LanPaint), the inpaintin
 | **MOSS-Image SFT Turbo 8-step (INT8)** | 5.4 GB |
 | **MOSS-Image SFT (BF16)**, the full-size model | 10.2 GB |
 
-**All recommended LoRAs:** the **MMH3 Realism V2** LoRA and the **MiniMax H3 Turbo** LoRA.
+**Recommended LoRA:** the **MiniMax H3 Turbo** LoRA.
 
 **LoRA folders:** `models/loras` has a folder per model, and each tab of MiniMax H3 Vision lists its own:
 `MiniMax H3` (Video), `MOSS Image` (Image) and `Flux Klein` (coming). Put new LoRAs in the right one;
@@ -92,7 +92,7 @@ With the first three off, a **100 GB** volume is enough.
 | `UPDATE_COMFYUI` | `false` | `true` = update ComfyUI on start |
 | `JUPYTER_PASSWORD` | — | Set to require a Jupyter login |
 | `HF_TOKEN` | — | Needed for Klein: a Hugging Face read token from an account that accepted the FLUX Non-Commercial License on [FLUX.2-klein-9B](https://huggingface.co/black-forest-labs/FLUX.2-klein-9B) (and [FLUX.2-klein-9b-fp8](https://huggingface.co/black-forest-labs/FLUX.2-klein-9b-fp8) or [FLUX.2-klein-base-9b-fp8](https://huggingface.co/black-forest-labs/FLUX.2-klein-base-9b-fp8) if you switch those on). Without it, Klein is skipped with a warning in the log |
-| `CIVITAI_TOKEN` | — | Only if Civitai asks for a login: for the Realism LoRA, or LoRAs added from Civitai links in Vision's LoRA window |
+| `CIVITAI_TOKEN` | — | Only if Civitai asks for a login: for LoRAs added from Civitai links in Vision's LoRA window |
 | `ENABLE_REFMOD` | `false` | `true` installs [ComfyUI-MiniMaxH3Mod](https://github.com/Luisacaotica/ComfyUI-MiniMaxH3Mod) (MIT, under construction, updated on every boot): **RefMods** in Vision's Video tab, references made from pictures without training |
 | `ENABLE_FACEREFINE` | `true` | `true` installs [ComfyUI-H3-FaceRefine](https://github.com/Carasibana/ComfyUI-H3-FaceRefine) (updated on every boot), the `MiniMaxH3NativeAudioLock` node it uses for lipsync, and the `face_yolov8m.pt` face detector (about 50 MB): **Refine faces…** in a video's ⋯ menu |
 | `ENABLE_SWAP` | `true` | With `ENABLE_MINIMAX_H3`: Alissonerdx's [Character Swap v1.1, Head Swap v1.0, Motion Transfer v1.0 and TARA v1.0](https://huggingface.co/Alissonerdx/Minimax-H3-ComfyUI) LoRAs, the DMD 8-step turbo LoRA, BiRefNet and SAM 3.1, plus his [ComfyUI-BFSNodes](https://github.com/alisson-anjos/ComfyUI-BFSNodes) (updated on every boot) for TARA: **Swap character…** and **Motion from** |
