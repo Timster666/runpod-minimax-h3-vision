@@ -19,6 +19,8 @@ ENABLE_10EROS_V1="${ENABLE_10EROS_V1:-true}"            # 10Eros Max v1.0 (22.9 
 ENABLE_10EROS_V1_FULL="${ENABLE_10EROS_V1_FULL:-false}"  # 10Eros Max v1.0 unquantized (40.2 GB), for the RTX PRO 6000
 ENABLE_PRISM="${ENABLE_PRISM:-true}"                    # PRISM, Singularity v2 x 10Eros Max merge (20.3 GB)
 ENABLE_ENHANCE="${ENABLE_ENHANCE:-true}"                # Enhance: RIFE 4.26 frame interpolation (25 MB)
+ENABLE_UPSCALE="${ENABLE_UPSCALE:-true}"                # Enhance's Bigger picture: SeedVR2 3B INT8 + its VAE (3.7 GB); needs ComfyUI 0.46+
+ENABLE_UPSCALE_7B="${ENABLE_UPSCALE_7B:-false}"          # SeedVR2 7B INT8 too: more detail, slower (about 8 GB)
 ENABLE_SWAP="${ENABLE_SWAP:-true}"                      # Swap and Motion: Alissonerdx's swap/motion/TARA LoRAs + DMD turbo + BiRefNet + SAM 3.1, and ComfyUI-BFSNodes (with ENABLE_MINIMAX_H3)
 LIVE_PREVIEW="${LIVE_PREVIEW:-true}"                    # taeh3 moving live preview while a video renders (23 MB)
 # Image tab (MOSS-Image)
@@ -230,7 +232,7 @@ CATALOG="$VISION/model_catalog.json"
 export HF_TOKEN ENABLE_HYPERFLOW ENABLE_MINIMAX_H3 ENABLE_SINGULARITY ENABLE_10EROS ENABLE_10EROS_B5 ENABLE_10EROS_B5_FULL ENABLE_10EROS_V1 ENABLE_10EROS_V1_FULL ENABLE_PRISM ENABLE_SWAP LIVE_PREVIEW \
        ENABLE_MOSS_IMAGE ENABLE_MOSS_TURBO ENABLE_MOSS_BF16 ENABLE_MOSS_EDIT \
        ENABLE_KLEIN_9B_BF16 ENABLE_KLEIN_9B ENABLE_KLEIN_9B_BASE ENABLE_BFS_KLEIN ENABLE_PH3_IMAGE ENABLE_PH3_UPSAMPLER \
-       ENABLE_H3_IMAGE ENABLE_H3_IMAGE_W4A8 ENABLE_FACEREFINE ENABLE_ENHANCE
+       ENABLE_H3_IMAGE ENABLE_H3_IMAGE_W4A8 ENABLE_FACEREFINE ENABLE_ENHANCE ENABLE_UPSCALE ENABLE_UPSCALE_7B
 FILES=()
 mapfile -t FILES < <(MODELS="$MODELS" python3 - "$CATALOG" <<'PY'
 import json, os, sys
