@@ -1,5 +1,27 @@
 # ComfyUI + MiniMax H3 Vision (MiniMax H3 videos, MOSS-Image pictures, a simple editor) — RunPod pod template
 # On first boot start.sh copies ComfyUI to /workspace/ComfyUI and downloads the models there.
+
+# ---- Sage Attention, built from thu-ml's source (no third-party wheels) -------------------------------------------
+# Built here against the same PyTorch the image installs, for the GPUs RunPod rents: A100 (8.0), A40/3090 (8.6),
+# L40S/4090 (8.9), H100/H200 (9.0), B200 (10.0), RTX 5090/PRO 6000 (12.0). Pick it in Vision: gear menu > Speed.
+# If the build fails the image is built without it (ComfyUI then just doesn't offer Sage). SAGE=false skips it.
+FROM nvidia/cuda:13.0.1-devel-ubuntu24.04 AS sage
+ARG SAGE=true
+ARG SAGE_REF=cd00653
+ENV DEBIAN_FRONTEND=noninteractive PIP_NO_CACHE_DIR=1 PATH=/opt/venv/bin:$PATH
+RUN mkdir -p /wheels && apt-get update && apt-get install -y --no-install-recommends python3 python3-venv python3-dev git \
+    && rm -rf /var/lib/apt/lists/* \
+    && python3 -m venv /opt/venv && pip install --upgrade pip wheel setuptools ninja packaging \
+    && pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu130 \
+    && pip freeze | grep -iE "^(torch|torchvision|torchaudio)==" > /wheels/torch.txt
+RUN if [ "$SAGE" = "true" ]; then \
+      ( git clone https://github.com/thu-ml/SageAttention.git /tmp/sage && cd /tmp/sage && git checkout ${SAGE_REF} \
+        && TORCH_CUDA_ARCH_LIST="8.0;8.6;8.9;9.0;10.0;12.0" MAX_JOBS=2 NVCC_THREADS=2 \
+           pip wheel . --no-build-isolation --no-deps -w /wheels ) \
+      || echo "!!! Sage Attention didn't build: the image goes on without it"; \
+      rm -rf /tmp/sage; \
+    fi; ls -la /wheels
+
 FROM nvidia/cuda:12.8.1-cudnn-runtime-ubuntu24.04
 
 ENV DEBIAN_FRONTEND=noninteractive \
@@ -19,7 +41,12 @@ RUN python3 -m venv /opt/venv && pip install --upgrade pip wheel setuptools
 
 # PyTorch for CUDA 13.0 — current ComfyUI needs cu130 for its optimized CUDA ops.
 # The wheels bundle their own CUDA runtime; the host only needs an NVIDIA driver >= 580.
-RUN pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu130
+# The very versions Sage Attention was built against (see the first stage), so its kernels load.
+COPY --from=sage /wheels /tmp/wheels
+RUN pip install -c /tmp/wheels/torch.txt torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu130 \
+    && if ls /tmp/wheels/sageattention-*.whl >/dev/null 2>&1; then pip install --no-deps /tmp/wheels/sageattention-*.whl \
+         && (python3 -c "import sageattention" && echo "Sage Attention installed" || echo "Sage Attention installed (checked on a GPU at start)"); fi \
+    && rm -rf /tmp/wheels
 
 # ComfyUI — MiniMax H3 Vision needs a recent build with built-in MiniMax H3 and MOSS-Image support, so track master by default.
 # Pin with: docker build --build-arg COMFYUI_REF=<tag-or-commit> .
