@@ -92,6 +92,9 @@ the image's PyTorch, for A100, A40/3090, L40S/4090, H100/H200, B200 and RTX 5090
 in Vision, gear menu > **Speed** > Attention > Sage Attention (or start ComfyUI with `COMFY_ARGS=--use-sage-attention`
 to use it everywhere). It usually makes video steps clearly faster with very little change to the picture.
 
+It and the PyTorch version are built once, in `Dockerfile.sage`, and reused by every image build until that file
+changes. To move to a newer PyTorch or Sage, change `TORCH` or `SAGE_REF` there; that build compiles again (longer).
+
 ## Other settings
 | Variable | Default | What it does |
 |---|---|---|
