@@ -85,6 +85,13 @@ Every model has an on/off switch. Click **Edit Template** when you deploy and se
 
 With the first three off, a **100 GB** volume is enough.
 
+## Sage Attention
+
+The image includes [Sage Attention](https://github.com/thu-ml/SageAttention), built from thu-ml's own source against
+the image's PyTorch, for A100, A40/3090, L40S/4090, H100/H200, B200 and RTX 5090/PRO 6000. It's off until you pick it:
+in Vision, gear menu > **Speed** > Attention > Sage Attention (or start ComfyUI with `COMFY_ARGS=--use-sage-attention`
+to use it everywhere). It usually makes video steps clearly faster with very little change to the picture.
+
 ## Other settings
 | Variable | Default | What it does |
 |---|---|---|
