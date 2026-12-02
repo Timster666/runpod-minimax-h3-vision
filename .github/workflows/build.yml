@@ -1,6 +1,8 @@
 # Builds the ComfyUI + MiniMax H3 Vision image in the cloud and pushes it to Docker Hub.
-# Runs whenever Dockerfile, start.sh, workflows/ or loras/ change on main,
+# Runs whenever Dockerfile, Dockerfile.sage, start.sh, workflows/ or loras/ change on main,
 # or manually from the Actions tab ("Run workflow").
+# PyTorch + Sage Attention (Dockerfile.sage) are compiled only when that file changes: its image is tagged with the
+# file's hash, and the main build copies from it.
 name: Build and push image
 
 on:
@@ -8,6 +10,7 @@ on:
     branches: [main]
     paths:
       - Dockerfile
+      - Dockerfile.sage
       - start.sh
       - workflows/**
       - loras/**
@@ -18,7 +21,56 @@ env:
   IMAGE: ${{ secrets.DOCKERHUB_USERNAME }}/minimax-h3-vision
 
 jobs:
+  sage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    outputs:
+      image: ${{ steps.tag.outputs.image }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tag from Dockerfile.sage
+        id: tag
+        run: echo "image=${IMAGE}:sage-$(sha256sum Dockerfile.sage | cut -c1-12)" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Already built?
+        id: have
+        run: |
+          if docker manifest inspect "${{ steps.tag.outputs.image }}" >/dev/null 2>&1; then
+            echo "built=true" >> "$GITHUB_OUTPUT"; echo "Reusing ${{ steps.tag.outputs.image }}"
+          else
+            echo "built=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Free up disk space
+        if: steps.have.outputs.built != 'true'
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc \
+                      /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          sudo docker image prune -af
+
+      - uses: docker/setup-buildx-action@v3
+        if: steps.have.outputs.built != 'true'
+
+      - uses: docker/build-push-action@v6
+        if: steps.have.outputs.built != 'true'
+        with:
+          context: .
+          file: Dockerfile.sage
+          platforms: linux/amd64
+          push: true
+          provenance: false
+          tags: |
+            ${{ steps.tag.outputs.image }}
+            ${{ env.IMAGE }}:sage-latest
+
   build:
+    needs: sage
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
@@ -47,6 +99,8 @@ jobs:
           platforms: linux/amd64
           push: true
           provenance: false
+          build-args: |
+            SAGE_IMAGE=${{ needs.sage.outputs.image }}
           tags: |
             ${{ env.IMAGE }}:latest
             ${{ env.IMAGE }}:v${{ github.run_number }}
