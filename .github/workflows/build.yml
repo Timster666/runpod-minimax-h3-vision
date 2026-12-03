@@ -54,6 +54,15 @@ jobs:
                       /opt/hostedtoolcache/CodeQL /usr/local/share/boost
           sudo docker image prune -af
 
+      # Compiling Sage's CUDA kernels needs more memory than the runner's 7 GB: 16 GB of swap on top.
+      - name: Add swap
+        if: steps.have.outputs.built != 'true'
+        run: |
+          sudo swapoff -a || true
+          sudo fallocate -l 16G /swapfile2 && sudo chmod 600 /swapfile2
+          sudo mkswap /swapfile2 && sudo swapon /swapfile2
+          free -h
+
       - uses: docker/setup-buildx-action@v3
         if: steps.have.outputs.built != 'true'
 
