@@ -14,10 +14,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends python3 python3
     && pip install "torch==${TORCH}" torchvision torchaudio --index-url https://download.pytorch.org/whl/cu130 \
     && mkdir -p /wheels && pip freeze | grep -iE "^(torch|torchvision|torchaudio)==" > /wheels/torch.txt \
     && cat /wheels/torch.txt
-# PyTorch's headers now need C++20; Sage's setup still asks for C++17.
+# PyTorch's headers now need C++20; Sage's setup still asks for C++17. One compile at a time: GitHub's runner has
+# 7 GB of memory, and the Hopper kernels alone need most of it.
 RUN git clone https://github.com/thu-ml/SageAttention.git /tmp/sage && cd /tmp/sage && git checkout ${SAGE_REF} \
     && sed -i 's/-std=c++17/-std=c++20/g' setup.py \
-    && TORCH_CUDA_ARCH_LIST="8.0;8.6;8.9;9.0;10.0;12.0" MAX_JOBS=2 NVCC_THREADS=2 \
+    && TORCH_CUDA_ARCH_LIST="8.0;8.6;8.9;9.0;10.0;12.0" MAX_JOBS=1 NVCC_THREADS=1 \
        pip wheel . --no-build-isolation --no-deps -w /wheels \
     && ls -la /wheels
 
