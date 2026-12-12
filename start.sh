@@ -49,6 +49,7 @@ GDRIVE_TOKEN="${GDRIVE_TOKEN:-}"                        # the sign-in rclone aut
 SKIP_DOWNLOAD="${SKIP_DOWNLOAD:-false}"
 UPDATE_COMFYUI="${UPDATE_COMFYUI:-false}"        # true = update ComfyUI + Manager on boot
 ENABLE_REFMOD="${ENABLE_REFMOD:-false}"         # true = install Luisa's ComfyUI-MiniMaxH3Mod (RefMods in Vision's Video tab), kept up to date
+ENABLE_H3IMAGE_SWAP="${ENABLE_H3IMAGE_SWAP:-true}"  # H3-Image Character swap by colour: Alissonerdx's LoRAs (main + alternative, 233 MB) + SAM 3.1 + ComfyUI-BFSNodes
 ENABLE_FACEREFINE="${ENABLE_FACEREFINE:-true}"  # true = install ComfyUI-H3-FaceRefine + its audio lock and face detector (Vision's Refine faces)
 UPDATE_VISION="${UPDATE_VISION:-true}"           # true = get the newest MiniMax H3 Vision on boot (git pull)
 INSTALL_NODE_REQS="${INSTALL_NODE_REQS:-true}"   # reinstall custom nodes' Python packages on boot
@@ -145,10 +146,11 @@ if is_on "$ENABLE_FACEREFINE"; then
   fi
 fi
 
-# Swap and Motion (optional): Alissonerdx's ComfyUI-BFSNodes, for Motion Transfer TARA's temporal alignment
-# (BFSMiniMaxH3NativeTemporal), updated on every boot. The LoRAs come with the models below (group swap).
+# Swap and Motion, and H3-Image Character swap (optional): Alissonerdx's ComfyUI-BFSNodes, for Motion Transfer
+# TARA's temporal alignment (BFSMiniMaxH3NativeTemporal) and the colour swap's conditioning
+# (BFSH3ImageCharacterSwapConditioning), updated on every boot. The LoRAs come with the models below.
 BFSNODES="$COMFY/custom_nodes/ComfyUI-BFSNodes"
-if is_on "$ENABLE_SWAP"; then
+if is_on "$ENABLE_SWAP" || is_on "$ENABLE_H3IMAGE_SWAP"; then
   if [[ -d "$BFSNODES/.git" ]]; then
     echo "[start] Updating ComfyUI-BFSNodes ..."
     git -C "$BFSNODES" pull --ff-only || echo "[start] ComfyUI-BFSNodes update failed (continuing with the copy on the volume)"
@@ -235,7 +237,7 @@ CATALOG="$VISION/model_catalog.json"
 export HF_TOKEN ENABLE_HYPERFLOW ENABLE_MINIMAX_H3 ENABLE_SINGULARITY ENABLE_10EROS ENABLE_10EROS_B5 ENABLE_10EROS_B5_FULL ENABLE_10EROS_V1 ENABLE_10EROS_V1_FULL ENABLE_PRISM ENABLE_SWAP LIVE_PREVIEW \
        ENABLE_MOSS_IMAGE ENABLE_MOSS_TURBO ENABLE_MOSS_BF16 ENABLE_MOSS_EDIT \
        ENABLE_KLEIN_9B_BF16 ENABLE_KLEIN_9B ENABLE_KLEIN_9B_BASE ENABLE_BFS_KLEIN ENABLE_PH3_IMAGE ENABLE_PH3_UPSAMPLER \
-       ENABLE_H3_IMAGE ENABLE_H3_IMAGE_W4A8 ENABLE_FACEREFINE ENABLE_ENHANCE ENABLE_VAE_MT ENABLE_VAE_MT_INT8 ENABLE_REFINE ENABLE_UPSCALE ENABLE_UPSCALE_7B
+       ENABLE_H3_IMAGE ENABLE_H3_IMAGE_W4A8 ENABLE_FACEREFINE ENABLE_ENHANCE ENABLE_H3IMAGE_SWAP ENABLE_VAE_MT ENABLE_VAE_MT_INT8 ENABLE_REFINE ENABLE_UPSCALE ENABLE_UPSCALE_7B
 FILES=()
 mapfile -t FILES < <(MODELS="$MODELS" python3 - "$CATALOG" <<'PY'
 import json, os, sys
