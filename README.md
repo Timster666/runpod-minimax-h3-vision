@@ -63,6 +63,7 @@ Every model has an on/off switch. Click **Edit Template** when you deploy and se
 | Switch | Model | Saves |
 |---|---|---|
 | `ENABLE_MINIMAX_H3` | MiniMax H3 + Turbo | 42 GB |
+| `ENABLE_H3_HYPERFLOW8` | HyperFlow 8-step LoRA for MiniMax H3 (8 steps on its own models; needs `ENABLE_MINIMAX_H3`) | 3.9 GB |
 | `ENABLE_SINGULARITY` | Singularity v2 | 21 GB |
 | `ENABLE_10EROS` | 10Eros Max beta 7 | 23 GB |
 | `ENABLE_10EROS_B5` | 10Eros Max beta 5 (TURBO hybrid), off by default | 21 GB |
